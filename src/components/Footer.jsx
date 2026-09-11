@@ -2,7 +2,8 @@ import React, { useState, useMemo } from "react";
 import { Instagram, Youtube, Send } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { subscribeToNewsletter, ACCOUNT_URL } from "../services/shopify";
+import { ACCOUNT_URL } from "../services/shopify";
+import { submitNewsletter } from "../services/forms";
 import logo from "../assets/rjs-logo.png";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -31,7 +32,7 @@ export default function Footer() {
 
     setLoading(true);
     try {
-      await subscribeToNewsletter(value);
+      await submitNewsletter(value);
       setSent(true);
       setEmail("");
     } catch (err) {
@@ -250,7 +251,8 @@ export default function Footer() {
               About
             </h4>
             <p className="text-xs text-zinc-500 max-w-md">
-              Worldwide shipping. Backed by our 100% authenticity guarantee.
+              International shipping to select countries. Backed by our 100%
+              authenticity guarantee.
             </p>
           </div>
 
