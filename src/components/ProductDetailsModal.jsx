@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { X, ShoppingCart, Minus, Plus, Package, ShieldCheck } from "lucide-react";
+import { X, ShoppingCart, Minus, Plus, Package, ShieldCheck, Languages } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
+import { formatMoney } from "../utils/currency";
 
 export default function ProductDetailsModal({ product, onClose }) {
-  const { addToCart } = useApp();
+  const { addToCart, currencyCode } = useApp();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
   const [imgError, setImgError] = useState(false);
@@ -29,7 +30,12 @@ export default function ProductDetailsModal({ product, onClose }) {
     navigate(`/shop?tag=${encodeURIComponent(tag)}`);
   };
 
-  const visibleTags = (product.tags || []).filter(t => t.toLowerCase()!== 'featured');
+  const language = product.language || "";
+  const visibleTags = (product.tags || []).filter(
+    (t) =>
+      String(t).toLowerCase() !== "featured" &&
+      String(t).toLowerCase() !== language.toLowerCase()
+  );
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -61,6 +67,11 @@ export default function ProductDetailsModal({ product, onClose }) {
                   {product.productType}
                 </span>
               )}
+              {language && (
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-900 flex items-center gap-1">
+                  <Languages className="w-3 h-3" /> {language}
+                </span>
+              )}
               <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900 flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3" /> VERIFIED
               </span>
@@ -82,12 +93,18 @@ export default function ProductDetailsModal({ product, onClose }) {
               </p>
 
               <div className="text-[32px] font-bold text-[#dc2626] mb-3 leading-none">
-                ${Number(product.price).toFixed(2)}
+                {formatMoney(product.price, product.currencyCode || currencyCode)}
               </div>
 
-              <div className="flex items-center gap-2 mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-                <Package className="w-4 h-4" />
-                <span>Stock: {product.stock}</span>
+              <div className="space-y-1.5 mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+                <div className="flex items-center gap-2">
+                  <Package className="w-4 h-4" />
+                  <span>Stock: {product.stock}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Languages className="w-4 h-4" />
+                  <span>Language: {language || "Not specified"}</span>
+                </div>
               </div>
 
               <div className="flex items-center gap-4 mb-6">
@@ -118,3 +135,4 @@ export default function ProductDetailsModal({ product, onClose }) {
     </div>
   );
 }
+

@@ -84,6 +84,10 @@ export default function HomeVideo() {
             style={{
               width: "max(100vw, calc(100vh * (16 / 9)))",
               height: "max(56.25vw, 100vh)",
+              // Background blur. Scaled up slightly so the blurred edges
+              // don't show a soft border against the section.
+              filter: "blur(8px)",
+              transform: "translate(-50%, -50%) scale(1.06)",
             }}
           >
             <iframe
@@ -107,16 +111,12 @@ export default function HomeVideo() {
         <div className="relative z-10 max-w-3xl mx-auto px-6 py-20 text-center text-white animate-fade-up">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#dc2626]/90 text-xs font-black uppercase tracking-wider mb-4 shadow-lg">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-            Live Weekly
+            Youtube
           </span>
 
           <h2 className="font-display text-3xl sm:text-5xl font-black mb-3 drop-shadow">
-            Watch us open packs
+            Come check out our videos
           </h2>
-
-          <p className="text-sm sm:text-base text-zinc-100/90 max-w-lg mx-auto mb-8">
-            Rare pulls, vintage box breaks & community giveaways.
-          </p>
 
           <a
             href={WATCH_CHANNEL_URL}

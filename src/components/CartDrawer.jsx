@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { createShopifyCart } from "../services/shopify";
+import { formatMoney } from "../utils/currency";
 
 export default function CartDrawer() {
   const {
@@ -21,6 +22,8 @@ export default function CartDrawer() {
     removeFromCart,
     updateCartQty,
     showToast,
+    country,
+    currencyCode,
   } = useApp();
   const [loading, setLoading] = useState(false);
 
@@ -49,7 +52,7 @@ export default function CartDrawer() {
     if (cart.length === 0) return;
     setLoading(true);
     try {
-      const shopifyCart = await createShopifyCart(cart);
+      const shopifyCart = await createShopifyCart(cart, country);
       if (shopifyCart?.checkoutUrl) {
         window.location.href = shopifyCart.checkoutUrl;
       } else {
@@ -127,7 +130,7 @@ export default function CartDrawer() {
                   {item.name}
                 </p>
                 <p className="mt-0.5 text-sm font-black text-[#dc2626]">
-                  ${(item.price * item.qty).toFixed(2)}
+                  {formatMoney(item.price * item.qty, currencyCode)}
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <button
@@ -199,7 +202,7 @@ export default function CartDrawer() {
                         {rec.name}
                       </p>
                       <p className="text-xs font-black text-[#dc2626]">
-                        ${rec.price.toFixed(2)}
+                        {formatMoney(rec.price, rec.currencyCode || currencyCode)}
                       </p>
                       {rec.stock <= 3 && (
                         <p className="text-[10px] text-amber-600 font-bold">
@@ -233,7 +236,7 @@ export default function CartDrawer() {
                 Total
               </span>
               <span className="font-display font-black text-2xl text-zinc-950 dark:text-white">
-                ${total.toFixed(2)}
+                {formatMoney(total, currencyCode)}
               </span>
             </div>
             <button

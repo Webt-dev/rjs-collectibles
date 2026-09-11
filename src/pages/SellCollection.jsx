@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { submitSellForm } from "../services/forms";
 
-const GOOGLE_SCRIPT_URL = import.meta.env.VITE_SELL_FORM_ENDPOINT || "";
+// Your business phone, shown in the error fallback.
+const PHONE_DISPLAY = "(555) 123-4567"; // <-- CHANGE THIS
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -16,7 +18,7 @@ export default function SellCollection() {
     if (data.name && data.name.length > 80) e.name = "Name too long";
     if (!data.email || !EMAIL_RE.test(data.email)) e.email = "Invalid email";
     if (data.email && data.email.length > 120) e.email = "Email too long";
-    if (data.whatsapp && data.whatsapp.length > 30) e.whatsapp = "Too long";
+    if (data.phone && data.phone.length > 30) e.phone = "Too long";
     if (data.details && data.details.length > 2000)
       e.details = "Please keep it under 2000 characters";
     if (data.photos && data.photos.length > 500) e.photos = "URL too long";
@@ -40,27 +42,24 @@ export default function SellCollection() {
     setErrors(eMap);
     if (Object.keys(eMap).length > 0) return;
 
-    if (!GOOGLE_SCRIPT_URL) {
-      console.error("VITE_SELL_FORM_ENDPOINT is not configured.");
-      alert("Form is temporarily unavailable. Please contact us via WhatsApp.");
-      return;
-    }
-
     setLoading(true);
-    data.timestamp = new Date().toISOString();
-    data.source = "rjs-website";
-    data.page = window.location.href;
+
+    // Strip the honeypot so it never reaches the inbox
+    const { website, ...payload } = data;
+
+    payload.consent = payload.consent ? "Yes" : "No";
+    payload.timestamp = new Date().toISOString();
+    payload.source = "rjs-website";
+    payload.page = window.location.href;
 
     try {
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(data),
-      });
+      await submitSellForm(payload);
       setSent(true);
     } catch (err) {
-      console.error(err);
-      alert("Error sending. Please try WhatsApp.");
+      console.error("Sell form failed:", err);
+      setErrors({
+        form: `Could not send your submission. Please try again, or call us at ${PHONE_DISPLAY}.`,
+      });
     } finally {
       setLoading(false);
     }
@@ -123,11 +122,19 @@ export default function SellCollection() {
         </div>
 
         <div>
-          <label htmlFor="whatsapp" className="block text-xs font-bold mb-1 text-zinc-700 dark:text-zinc-300">
-            WhatsApp
+          <label htmlFor="phone" className="block text-xs font-bold mb-1 text-zinc-700 dark:text-zinc-300">
+            Phone
           </label>
-          <input id="whatsapp" name="whatsapp" maxLength={30} className={inputCls} />
-          {errors.whatsapp && <p className={errCls}>{errors.whatsapp}</p>}
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="(555) 123-4567"
+            maxLength={30}
+            className={inputCls}
+          />
+          {errors.phone && <p className={errCls}>{errors.phone}</p>}
         </div>
 
         <div>
@@ -190,6 +197,12 @@ export default function SellCollection() {
         </label>
         {errors.consent && <p className={errCls}>{errors.consent}</p>}
 
+        {errors.form && (
+          <p className="text-sm text-red-600" role="alert">
+            {errors.form}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={loading}
@@ -199,7 +212,7 @@ export default function SellCollection() {
         </button>
 
         <p className="text-center text-[11px] text-zinc-500">
-          Your info goes directly to our Google Sheet – no spam.
+          Your details go straight to our team — no spam.
         </p>
       </form>
     </div>

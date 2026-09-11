@@ -15,6 +15,10 @@ import SellCollection from "./pages/SellCollection";
 import FAQPage from "./pages/FAQPage";
 import ContactPage from "./pages/ContactPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import AboutPage from "./pages/AboutPage";
+import TermsPage from "./pages/TermsPage";
+import RefundPage from "./pages/RefundPage";
+import ShippingPage from "./pages/ShippingPage";
 
 export default function App() {
   const { selectedCard, selectCard, showCartDrawer, mobileMenuOpen } = useApp();
@@ -62,6 +66,10 @@ export default function App() {
             <Route path="/faq" element={<FAQPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/refunds" element={<RefundPage />} />
+            <Route path="/shipping" element={<ShippingPage />} />
           </Routes>
         </main>
         <Footer />

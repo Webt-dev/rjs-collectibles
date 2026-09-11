@@ -3,12 +3,30 @@ import { Plus, Minus } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const FAQS = [
-  { q: "Are all your products authentic?", a: "Yes — every product is verified before shipping. We back this with a 100% authenticity guarantee or your money back." },
-  { q: "Do you ship internationally?", a: "We ship worldwide. Shipping costs are calculated at checkout based on destination and weight." },
-  { q: "How long does shipping take?", a: "Domestic orders ship within 1–2 business days. International orders typically arrive in 7–14 business days." },
-  { q: "Can I sell you my collection?", a: "Absolutely. Head to our Sell page, submit a few details, and we'll respond within 24 hours with a fair offer." },
-  { q: "Do you accept returns?", a: "Sealed products can be returned within 14 days if unopened. Contact us first to start the return." },
-  { q: "Are graded cards available?", a: "Yes — check the Shop and filter for graded items. New arrivals are added weekly." },
+  {
+    q: "Are your products guaranteed authentic?",
+    a: "Yes. Every item we sell is carefully reviewed to ensure authenticity.",
+  },
+  {
+    q: "Do you offer international shipping?",
+    a: "Yes, international shipping is available to select countries. Rates and delivery times are calculated at checkout.",
+  },
+  {
+    q: "How long does shipping take?",
+    a: "Orders are typically processed within 1\u20132 business days. Delivery times vary depending on your location and shipping method.",
+  },
+  {
+    q: "Can I sell my collection to you?",
+    a: "Absolutely. We buy individual cards, sealed products, graded cards, and full collections. Contact us to get started.",
+  },
+  {
+    q: "What is your return policy?",
+    a: "Unopened sealed products may be returned within 14 days of delivery. Please contact us before sending anything back to begin the return process.",
+  },
+  {
+    q: "Do you sell graded cards?",
+    a: "Yes. We carry professionally graded cards from trusted grading companies, with availability changing regularly.",
+  },
 ];
 
 function Item({ q, a, open, onClick, delay }) {
@@ -81,7 +99,10 @@ export default function FAQPage() {
           className="text-center mt-12 animate-fade-up"
           style={{ animationDelay: `${FAQS.length * 60 + 100}ms` }}
         >
-          <p className="text-sm text-zinc-500 mb-4">Still have questions?</p>
+          <p className="font-display font-bold text-base text-zinc-900 dark:text-white mb-1">
+            Still have questions?
+          </p>
+          <p className="text-sm text-zinc-500 mb-4">Our team is happy to help.</p>
           <Link
             to="/contact"
             className="inline-flex items-center gap-2 px-7 py-3 rounded-full font-display font-bold text-sm bg-gradient-to-r from-[#dc2626] to-[#b8901f] text-white hover:scale-105 transition-transform shadow-lg"

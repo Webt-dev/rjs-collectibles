@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import ProductImage from "./ProductImage";
+import { formatMoney } from "../utils/currency";
 
 export default function NewArrivals({ items }) {
-  const { addToCart, selectCard } = useApp();
+  const { addToCart, selectCard, currencyCode } = useApp();
   const gridRef = useRef(null);
 
   useEffect(() => {
@@ -43,9 +44,6 @@ export default function NewArrivals({ items }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <span className="inline-block text-[11px] font-black uppercase tracking-[0.22em] text-[#dc2626] mb-1">
-              Just dropped
-            </span>
             <h2 className="font-display text-2xl sm:text-3xl font-black text-zinc-950 dark:text-white">
               New Arrivals
             </h2>
@@ -115,8 +113,13 @@ export default function NewArrivals({ items }) {
                 <h3 className="text-sm font-display font-bold text-zinc-950 dark:text-white truncate">
                   {product.name}
                 </h3>
+                {product.language && (
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {product.language}
+                  </p>
+                )}
                 <p className="text-sm font-black text-[#dc2626]">
-                  ${Number(product.price).toFixed(2)}
+                  {formatMoney(product.price, product.currencyCode || currencyCode)}
                 </p>
               </div>
             </article>
@@ -126,3 +129,4 @@ export default function NewArrivals({ items }) {
     </section>
   );
 }
+

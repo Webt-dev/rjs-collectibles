@@ -2,9 +2,9 @@ import React, { useState, useMemo } from "react";
 import { Instagram, Youtube, Send } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
+import { subscribeToNewsletter, ACCOUNT_URL } from "../services/shopify";
 import logo from "../assets/rjs-logo.png";
 
-const NEWSLETTER_ENDPOINT = import.meta.env.VITE_NEWSLETTER_ENDPOINT || "";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Footer() {
@@ -18,32 +18,24 @@ export default function Footer() {
     e.preventDefault();
     setError("");
 
-    if (!EMAIL_RE.test(email)) {
+    const value = email.trim();
+
+    if (!EMAIL_RE.test(value)) {
       setError("Please enter a valid email");
       return;
     }
-    if (email.length > 120) {
+    if (value.length > 120) {
       setError("Email is too long");
       return;
     }
 
     setLoading(true);
     try {
-      if (NEWSLETTER_ENDPOINT) {
-        await fetch(NEWSLETTER_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            ts: new Date().toISOString(),
-            source: "rjs-footer",
-          }),
-        });
-      }
+      await subscribeToNewsletter(value);
       setSent(true);
       setEmail("");
     } catch (err) {
-      console.error(err);
+      console.error("Newsletter signup failed:", err);
       setError("Could not subscribe. Please try again later.");
     } finally {
       setLoading(false);
@@ -200,28 +192,59 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/contact" className="hover:text-[#d4a82a] transition-colors">
-                  Contact
+                  Contact Us
                 </Link>
               </li>
-              <li>
-                <Link to="/faq" className="hover:text-[#d4a82a] transition-colors">
-                  Shipping & Returns
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/privacy"
-                  className="hover:text-[#d4a82a] transition-colors"
-                >
-                  Privacy Policy
-                </Link>
-              </li>
+              {ACCOUNT_URL && (
+                <li>
+                  <a
+                    href={ACCOUNT_URL}
+                    className="hover:text-[#d4a82a] transition-colors"
+                  >
+                    Log In / My Account
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
+        {/* INFORMATION */}
+        <div className="mt-10 pt-8 border-t border-white/10">
+          <h4 className="font-display font-black text-xs uppercase tracking-widest text-white mb-4">
+            Information
+          </h4>
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-2 text-sm">
+            <li>
+              <Link to="/about" className="hover:text-[#d4a82a] transition-colors">
+                About Us
+              </Link>
+            </li>
+            <li>
+              <Link to="/shipping" className="hover:text-[#d4a82a] transition-colors">
+                Shipping &amp; Import Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/refunds" className="hover:text-[#d4a82a] transition-colors">
+                Refund &amp; Cancellation Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms" className="hover:text-[#d4a82a] transition-colors">
+                Terms &amp; Conditions
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy" className="hover:text-[#d4a82a] transition-colors">
+                Privacy Policy
+              </Link>
+            </li>
+          </ul>
+        </div>
+
         {/* ABOUT */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="mt-10 pt-8 border-t border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <h4 className="font-display font-black text-xs uppercase tracking-widest text-white mb-2">
               About

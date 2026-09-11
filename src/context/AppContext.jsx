@@ -7,6 +7,7 @@ import React, {
   useEffect,
 } from "react";
 import { getShopifyProducts } from "../services/shopify";
+import { COUNTRIES, DEFAULT_COUNTRY, getCountry } from "../utils/currency";
 
 const init = {
   cards: [],
@@ -89,6 +90,18 @@ function reducer(state, action) {
     case "CC":
       return { ...state, cart: [] };
 
+    // Re-price the cart after a currency switch so totals match checkout
+    case "SYNC_PRICES":
+      return {
+        ...state,
+        cart: state.cart.map((item) => {
+          const fresh = action.payload.find((card) => card.id === item.id);
+          return fresh
+            ? { ...item, price: fresh.price, currencyCode: fresh.currencyCode }
+            : item;
+        }),
+      };
+
     case "TC":
       return { ...state, showCartDrawer: !state.showCartDrawer };
 
@@ -144,6 +157,27 @@ export function AppProvider({ children }) {
     setTheme((previous) => (previous === "light" ? "dark" : "light"));
   }, []);
 
+  // ---- Multi-currency -------------------------------------------------
+  const getStoredCountry = () => {
+    try {
+      const saved = localStorage.getItem("rjs-country");
+      if (saved && COUNTRIES.some((c) => c.code === saved)) return saved;
+    } catch {}
+    return DEFAULT_COUNTRY;
+  };
+
+  const [country, setCountryState] = useState(getStoredCountry);
+  const currencyCode = getCountry(country).currency;
+
+  const setCountry = useCallback((code) => {
+    if (!COUNTRIES.some((c) => c.code === code)) return;
+    setCountryState(code);
+    try {
+      localStorage.setItem("rjs-country", code);
+    } catch {}
+  }, []);
+  // ---------------------------------------------------------------------
+
   useEffect(() => {
     let cancelled = false;
 
@@ -151,13 +185,12 @@ export function AppProvider({ children }) {
       dispatch({ type: "SET_LOADING", payload: true });
 
       try {
-        const products = await getShopifyProducts();
+        const products = await getShopifyProducts(country);
 
         if (!cancelled) {
-          dispatch({
-            type: "SET_CARDS",
-            payload: Array.isArray(products) ? products : [],
-          });
+          const list = Array.isArray(products) ? products : [];
+          dispatch({ type: "SET_CARDS", payload: list });
+          dispatch({ type: "SYNC_PRICES", payload: list });
         }
       } catch (error) {
         console.error("Failed to load Shopify products:", error);
@@ -173,7 +206,7 @@ export function AppProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [country]);
 
   const showToast = useCallback((message, type = "success", duration = 3000) => {
     const id = Date.now() + Math.random();
@@ -228,6 +261,10 @@ export function AppProvider({ children }) {
     ...state,
     theme,
     toggleTheme,
+
+    country,
+    setCountry,
+    currencyCode,
 
     setCards: useCallback((cards) => {
       dispatch({ type: "SET_CARDS", payload: cards });

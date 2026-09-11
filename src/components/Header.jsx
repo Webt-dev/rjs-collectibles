@@ -1,13 +1,17 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ShoppingCart, Menu, X, Sun, Moon, Search } from "lucide-react";
+import { ShoppingCart, Menu, X, Sun, Moon, Search, User } from "lucide-react";
 import { useApp } from "../context/AppContext";
+import CurrencySelector from "./CurrencySelector";
+import { formatMoney } from "../utils/currency";
+import { ACCOUNT_URL } from "../services/shopify";
 import logo from "../assets/rjs-logo.png";
 
 const ANNOUNCEMENTS = [
-  "FREE SHIPPING ON ORDERS OVER $250",
-  "NEW ARRIVALS EVERY WEEK",
   "AUTHENTICITY GUARANTEED",
+  "ORDERS SHIP IN 1–2 BUSINESS DAYS",
+  "INTERNATIONAL SHIPPING AVAILABLE",
+  "WE BUY SINGLES, SEALED & GRADED",
 ];
 
 export default function Header() {
@@ -20,6 +24,7 @@ export default function Header() {
     mobileMenuOpen,
     cards,
     selectCard,
+    currencyCode,
   } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
@@ -107,7 +112,7 @@ export default function Header() {
     { to: "/shop", label: "Shop" },
     { to: "/sell", label: "Sell" },
     { to: "/faq", label: "FAQ" },
-    { to: "/contact", label: "Contact" },
+    { to: "/contact", label: "Contact Us" },
   ];
 
   return (
@@ -273,7 +278,7 @@ export default function Header() {
                               </p>
                             </div>
                             <p className="text-sm font-black text-[#dc2626]">
-                              ${Number(p.price).toFixed(2)}
+                              {formatMoney(p.price, p.currencyCode || currencyCode)}
                             </p>
                           </button>
                         ))}
@@ -291,6 +296,19 @@ export default function Header() {
               >
                 <Search className="w-5 h-5" aria-hidden="true" />
               </button>
+
+              <CurrencySelector className="hidden sm:block" />
+
+              {ACCOUNT_URL && (
+                <a
+                  href={ACCOUNT_URL}
+                  aria-label="Your account"
+                  title="Log in / My account"
+                  className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                >
+                  <User className="w-5 h-5" aria-hidden="true" />
+                </a>
+              )}
 
               <button
                 onClick={toggleTheme}
@@ -381,7 +399,7 @@ export default function Header() {
                         </p>
                       </div>
                       <p className="text-sm font-black text-[#dc2626]">
-                        ${Number(p.price).toFixed(2)}
+                        {formatMoney(p.price, p.currencyCode || currencyCode)}
                       </p>
                     </button>
                   ))}

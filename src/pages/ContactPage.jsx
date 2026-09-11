@@ -1,8 +1,14 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Mail, MapPin, MessageCircle, Send, Check } from "lucide-react";
+import { Mail, Phone, Truck, Send, Check } from "lucide-react";
+import { submitContactForm } from "../services/forms";
 
-const CONTACT_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || "";
+// Your business phone.
+// PHONE_LINK must be digits only, with country code, for the tel: link to work.
+const PHONE_DISPLAY = "(555) 123-4567"; // <-- CHANGE THIS
+const PHONE_LINK = "+15551234567"; // <-- AND THIS
+
+const EMAIL_ADDRESS = "hello@rjscollectibles.com";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -38,40 +44,29 @@ export default function ContactPage() {
     setErrors(eMap);
     if (Object.keys(eMap).length > 0) return;
 
-    if (!CONTACT_ENDPOINT) {
-      console.error("VITE_CONTACT_ENDPOINT is not configured.");
-      alert(
-        "Form is temporarily unavailable. Please email hello@rjscollectibles.com directly."
-      );
-      return;
-    }
-
     setLoading(true);
     try {
-      await fetch(CONTACT_ENDPOINT, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify({
-          ...data,
-          formType: "contact", // routes to handleContact() in Apps Script
-          timestamp: new Date().toISOString(),
-          page: window.location.href,
-          userAgent: navigator.userAgent,
-        }),
+      await submitContactForm({
+        name: data.name,
+        email: data.email,
+        subject: data.subject,
+        message: data.message,
       });
       setSent(true);
     } catch (err) {
-      console.error(err);
-      alert("Could not send. Please email hello@rjscollectibles.com directly.");
+      console.error("Contact form failed:", err);
+      setErrors({
+        form: `Could not send your message. Please try again, email ${EMAIL_ADDRESS}, or call ${PHONE_DISPLAY}.`,
+      });
     } finally {
       setLoading(false);
     }
   };
 
   const cards = [
-    { Icon: Mail, label: "Email", value: "hello@rjscollectibles.com" },
-    { Icon: MessageCircle, label: "Chat", value: "Instagram DM @rjscollectibles" },
-    { Icon: MapPin, label: "Shipping", value: "Worldwide from RJS HQ" },
+    { Icon: Mail, label: "Email", value: EMAIL_ADDRESS, href: `mailto:${EMAIL_ADDRESS}` },
+    { Icon: Phone, label: "Phone", value: PHONE_DISPLAY, href: `tel:${PHONE_LINK}` },
+    { Icon: Truck, label: "Shipping", value: "US & select countries" },
   ];
 
   const inputCls =
@@ -91,20 +86,36 @@ export default function ContactPage() {
       </p>
 
       <div className="mt-8 grid sm:grid-cols-3 gap-3">
-        {cards.map(({ Icon, label, value }, i) => (
-          <div
-            key={i}
-            className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800"
-          >
-            <Icon className="w-5 h-5 text-[#dc2626]" aria-hidden="true" />
-            <p className="mt-2 text-[11px] uppercase tracking-widest text-zinc-500">
-              {label}
-            </p>
-            <p className="mt-1 text-sm font-bold text-zinc-900 dark:text-white">
-              {value}
-            </p>
-          </div>
-        ))}
+        {cards.map(({ Icon, label, value, href }, i) => {
+          const inner = (
+            <>
+              <Icon className="w-5 h-5 text-[#dc2626]" aria-hidden="true" />
+              <p className="mt-2 text-[11px] uppercase tracking-widest text-zinc-500">
+                {label}
+              </p>
+              <p className="mt-1 text-sm font-bold text-zinc-900 dark:text-white">
+                {value}
+              </p>
+            </>
+          );
+
+          const cls =
+            "block p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800";
+
+          return href ? (
+            <a
+              key={i}
+              href={href}
+              className={`${cls} hover:border-[#dc2626] transition-colors`}
+            >
+              {inner}
+            </a>
+          ) : (
+            <div key={i} className={cls}>
+              {inner}
+            </div>
+          );
+        })}
       </div>
 
       {sent ? (
@@ -159,6 +170,12 @@ export default function ContactPage() {
             </Link>
             .
           </p>
+
+          {errors.form && (
+            <p className="text-sm text-red-600" role="alert">
+              {errors.form}
+            </p>
+          )}
 
           <button
             type="submit"

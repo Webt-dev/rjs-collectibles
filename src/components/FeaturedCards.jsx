@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import ProductImage from "./ProductImage";
+import { formatMoney } from "../utils/currency";
 
 export default function FeaturedCards() {
-  const { cards, addToCart, selectCard } = useApp();
+  const { cards, addToCart, selectCard, currencyCode } = useApp();
 
   const featured = cards.filter(
     (product) =>
@@ -100,7 +101,7 @@ export default function FeaturedCards() {
                   {product.name}
                 </h3>
                 <p className="text-sm font-black text-[#dc2626]">
-                  ${Number(product.price).toFixed(2)}
+                  {formatMoney(product.price, product.currencyCode || currencyCode)}
                 </p>
 
                 {product.stock <= 3 && product.stock > 0 && (
@@ -116,3 +117,4 @@ export default function FeaturedCards() {
     </section>
   );
 }
+

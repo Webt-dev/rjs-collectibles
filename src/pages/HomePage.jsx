@@ -7,10 +7,11 @@ import FeaturedCards from "../components/FeaturedCards";
 import NewArrivals from "../components/NewArrivals";
 import HomeVideo from "../components/HomeVideo";
 import ProductImage from "../components/ProductImage";
+import { formatMoney } from "../utils/currency";
 import mascot from "../assets/mascot.png";
 
 function ProductCarousel({ title, items }) {
-  const { selectCard, addToCart } = useApp();
+  const { selectCard, addToCart, currencyCode } = useApp();
   if (!items.length) return null;
   return (
     <section className="py-12 sm:py-16 bg-white dark:bg-zinc-950">
@@ -53,8 +54,13 @@ function ProductCarousel({ title, items }) {
               <h3 className="mt-3 text-sm font-display font-bold text-zinc-900 dark:text-white line-clamp-2">
                 {product.name}
               </h3>
+              {product.language && (
+                <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {product.language}
+                </p>
+              )}
               <p className="mt-1 text-sm font-black text-[#dc2626]">
-                ${Number(product.price).toFixed(2)}
+                {formatMoney(product.price, product.currencyCode || currencyCode)}
               </p>
             </div>
           ))}
@@ -282,3 +288,4 @@ export default function HomePage() {
     </div>
   );
 }
+
