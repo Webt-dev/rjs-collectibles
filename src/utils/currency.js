@@ -9,7 +9,6 @@ export const COUNTRIES = [
   { code: "AU", label: "Australia", currency: "AUD", flag: "🇦🇺" },
   { code: "DE", label: "Europe", currency: "EUR", flag: "🇪🇺" },
   { code: "JP", label: "Japan", currency: "JPY", flag: "🇯🇵" },
-  { code: "BR", label: "Brazil", currency: "BRL", flag: "🇧🇷" },
 ];
 
 export const DEFAULT_COUNTRY = "US";
